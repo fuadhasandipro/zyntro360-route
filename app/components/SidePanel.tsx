@@ -18,6 +18,8 @@ interface SidePanelProps {
   startingLocation: LocationPoint;
   onAddMillClick: () => void;
   onClose?: () => void;
+  onDeleteMill: (id: string) => void;
+  onEditMill: (mill: RiceMill) => void;
 }
 
 const priorityColor: Record<string, string> = {
@@ -59,6 +61,8 @@ export default function SidePanel({
   startingLocation,
   onAddMillClick,
   onClose,
+  onDeleteMill,
+  onEditMill,
 }: SidePanelProps) {
   const filteredMills =
     filterPriority === 'all' ? mills : mills.filter((m) => m.priority === filterPriority);
@@ -485,25 +489,69 @@ export default function SidePanel({
                     >
                       {mill.name}
                     </p>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleVisited(mill.id);
-                      }}
-                      title={isVisited ? "ভিজিট বাতিল করুন" : "ভিজিট মার্ক করুন"}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: '0 0 0 5px',
-                        fontSize: 16,
-                        opacity: isVisited ? 1 : 0.4,
-                        transition: 'opacity 0.2s',
-                        filter: isVisited ? 'none' : 'grayscale(100%)',
-                      }}
-                    >
-                      ✅
-                    </button>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleVisited(mill.id);
+                        }}
+                        title={isVisited ? "ভিজিট বাতিল করুন" : "ভিজিট মার্ক করুন"}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: '0',
+                          fontSize: 16,
+                          opacity: isVisited ? 1 : 0.4,
+                          transition: 'opacity 0.2s',
+                          filter: isVisited ? 'none' : 'grayscale(100%)',
+                        }}
+                      >
+                        ✅
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditMill(mill);
+                        }}
+                        title="এডিট করুন"
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: '0',
+                          fontSize: 14,
+                          opacity: 0.4,
+                          transition: 'opacity 0.2s',
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.4')}
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm('আপনি কি নিশ্চিত যে আপনি এই মিলটি ডিলিট করতে চান?')) {
+                            onDeleteMill(mill.id);
+                          }
+                        }}
+                        title="ডিলিট করুন"
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          padding: '0',
+                          fontSize: 14,
+                          opacity: 0.4,
+                          transition: 'opacity 0.2s',
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.4')}
+                      >
+                        🗑️
+                      </button>
+                    </div>
                   </div>
                   <p style={{ fontSize: 10.5, color: 'var(--text-dim)', marginBottom: 4 }}>
                     {mill.area}

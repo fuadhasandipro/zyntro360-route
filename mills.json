@@ -8,6 +8,7 @@
     "area": "Ishwarganj",
     "lat": 24.71106250000001,
     "lng": 90.60756250000003,
+    "plusCode": "PJ65+C2",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.8 (12 reviews)"
@@ -21,6 +22,7 @@
     "area": "Ishwarganj",
     "lat": 24.66243750000001,
     "lng": 90.60731250000003,
+    "plusCode": "MJ64+XW",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -34,6 +36,7 @@
     "area": "Unknown",
     "lat": 24.63028749999999,
     "lng": 90.60942187500001,
+    "plusCode": "JJJ5+4Q7",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 1.0 (3 reviews)"
@@ -47,6 +50,7 @@
     "area": "Unknown",
     "lat": 24.751337499999998,
     "lng": 90.59670312500002,
+    "plusCode": "QH2W+GMP",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (2 reviews)"
@@ -60,6 +64,7 @@
     "area": "Gouripur",
     "lat": 24.752187500000005,
     "lng": 90.58618750000005,
+    "plusCode": "QH2P+VF",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.8 (24 reviews)"
@@ -73,6 +78,7 @@
     "area": "Gouripur",
     "lat": 24.7524375,
     "lng": 90.58718750000003,
+    "plusCode": "QH2P+XV",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (3 reviews)"
@@ -85,6 +91,7 @@
     "area": "Gouripur",
     "lat": 24.748937499999997,
     "lng": 90.55456250000003,
+    "plusCode": "PHX3+HR",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (4 reviews)"
@@ -98,6 +105,7 @@
     "area": "Gouripur",
     "lat": 24.748687500000003,
     "lng": 90.5524375,
+    "plusCode": "PHX2+FX",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (7 reviews)"
@@ -110,6 +118,7 @@
     "area": "Unknown",
     "lat": 24.650737500000005,
     "lng": 90.664046875,
+    "plusCode": "MM27+7JV",
     "type": "auto",
     "priority": "medium"
   },
@@ -122,6 +131,7 @@
     "area": "Unknown",
     "lat": 24.75946249999999,
     "lng": 90.613328125,
+    "plusCode": "QJ57+Q8P",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -135,6 +145,7 @@
     "area": "Unknown",
     "lat": 24.760662500000006,
     "lng": 90.57376562500002,
+    "plusCode": "QH6F+7G6",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -148,6 +159,7 @@
     "area": "Unknown",
     "lat": 24.760562500000006,
     "lng": 90.61481250000003,
+    "plusCode": "QJ67+6W",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (6 reviews)"
@@ -160,6 +172,7 @@
     "area": "Unknown",
     "lat": 24.7615375,
     "lng": 90.57601562499997,
+    "plusCode": "QH6G+JC6",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 4.0 (1 reviews)"
@@ -173,6 +186,7 @@
     "area": "Koltapara",
     "lat": 24.738812499999995,
     "lng": 90.52531249999998,
+    "plusCode": "PGQG+G4",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (13 reviews)"
@@ -185,6 +199,7 @@
     "area": "Unknown",
     "lat": 24.5974125,
     "lng": 90.54901562500004,
+    "plusCode": "HGWX+XJ6",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (2 reviews)"
@@ -197,6 +212,7 @@
     "area": "Ghaterkona",
     "lat": 24.737187500000005,
     "lng": 90.69206250000002,
+    "plusCode": "PMPR+VR",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -209,6 +225,7 @@
     "area": "Charnilakshia Batipara",
     "lat": 24.707562499999995,
     "lng": 90.47368749999998,
+    "plusCode": "PF5F+2F",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 1.0 (1 reviews)"
@@ -222,6 +239,7 @@
     "area": "Unknown",
     "lat": 24.74363750000001,
     "lng": 90.47492187499995,
+    "plusCode": "PFVF+FX3",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -234,6 +252,7 @@
     "area": "Unknown",
     "lat": 24.669487500000002,
     "lng": 90.459328125,
+    "plusCode": "MF95+QPW",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 4.8 (4 reviews)"
@@ -246,6 +265,7 @@
     "area": "Unknown",
     "lat": 24.623337499999984,
     "lng": 90.47595312499998,
+    "plusCode": "JFFG+89P",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.7 (3 reviews)"
@@ -258,6 +278,7 @@
     "area": "Unknown",
     "lat": 24.746562499999996,
     "lng": 90.47085937499995,
+    "plusCode": "PFWC+J8H",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -270,6 +291,7 @@
     "area": "Unknown",
     "lat": 24.753587500000002,
     "lng": 90.46754687499998,
+    "plusCode": "QF39+C2M",
     "type": "auto",
     "priority": "medium",
     "notes": "Rating: 4.0 (2 reviews)"
@@ -283,6 +305,7 @@
     "area": "Unknown",
     "lat": 24.6304625,
     "lng": 90.46132812500001,
+    "plusCode": "JFJ6+5GP",
     "type": "auto",
     "priority": "medium"
   },
@@ -295,6 +318,7 @@
     "area": "Kashi Ganj",
     "lat": 24.78593749999999,
     "lng": 90.48518750000005,
+    "plusCode": "QFPP+93",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.5 (2 reviews)"
@@ -308,6 +332,7 @@
     "area": "Unknown",
     "lat": 24.7841875,
     "lng": 90.48182812499998,
+    "plusCode": "QFMJ+MPG",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (3 reviews)"
@@ -320,6 +345,7 @@
     "area": "Unknown",
     "lat": 24.75768749999999,
     "lng": 90.45973437499995,
+    "plusCode": "QF55+3VH",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 4.0 (5 reviews)"
@@ -332,6 +358,7 @@
     "area": "Unknown",
     "lat": 24.814762500000004,
     "lng": 90.519359375,
+    "plusCode": "RG79+WP5",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 3.5 (4 reviews)"
@@ -344,6 +371,7 @@
     "area": "Unknown",
     "lat": 24.77458749999999,
     "lng": 90.46439062499996,
+    "plusCode": "QFF7+RQJ",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -356,6 +384,7 @@
     "area": "Shomvugang",
     "lat": 24.7746875,
     "lng": 90.46368749999999,
+    "plusCode": "QFF7+VF",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -367,6 +396,7 @@
     "area": "Unknown",
     "lat": 24.838037499999995,
     "lng": 90.59135937500005,
+    "plusCode": "RHQR+6G9",
     "type": "auto",
     "priority": "medium"
   },
@@ -379,6 +409,7 @@
     "area": "1 No. Rasulpur Union",
     "lat": 24.552812499999987,
     "lng": 90.5125625,
+    "plusCode": "HG37+42",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (3 reviews)"
@@ -392,6 +423,7 @@
     "area": "Shomvugang",
     "lat": 24.764937500000002,
     "lng": 90.44568750000002,
+    "plusCode": "QC7W+X7",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 3.3 (4 reviews)"
@@ -404,6 +436,7 @@
     "area": "Unknown",
     "lat": 24.8449375,
     "lng": 90.58781250000004,
+    "plusCode": "RHVQ+X4",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -415,6 +448,7 @@
     "area": "Unknown",
     "lat": 24.770562499999997,
     "lng": 90.44745312499997,
+    "plusCode": "QCCW+6XG",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -427,6 +461,7 @@
     "area": "Shamganj",
     "lat": 24.844687500000006,
     "lng": 90.58756250000005,
+    "plusCode": "RHVQ+V2",
     "type": "auto",
     "priority": "medium",
     "notes": "Rating: 4.3 (6 reviews)"
@@ -440,6 +475,7 @@
     "area": "Unknown",
     "lat": 24.845162499999997,
     "lng": 90.58395312500004,
+    "plusCode": "RHWM+3H8",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.6 (5 reviews)"
@@ -453,6 +489,7 @@
     "area": "Unknown",
     "lat": 24.845337499999992,
     "lng": 90.57329687499998,
+    "plusCode": "RHWF+48M",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -465,6 +502,7 @@
     "area": "Shamganj",
     "lat": 24.8473125,
     "lng": 90.59206250000005,
+    "plusCode": "RHWR+WR",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"
@@ -477,6 +515,7 @@
     "area": "Unknown",
     "lat": 24.77668750000001,
     "lng": 90.44576562499998,
+    "plusCode": "QCGW+M8C",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.8 (6 reviews)"
@@ -489,6 +528,7 @@
     "area": "Unknown",
     "lat": 24.776862500000007,
     "lng": 90.44570312500001,
+    "plusCode": "QCGW+P7W",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 3.3 (4 reviews)"
@@ -501,6 +541,7 @@
     "area": "Unknown",
     "lat": 24.850612499999997,
     "lng": 90.628921875,
+    "plusCode": "VJ2H+6HV",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -513,6 +554,7 @@
     "area": "Unknown",
     "lat": 24.8510125,
     "lng": 90.62992187499998,
+    "plusCode": "VJ2H+CX3",
     "type": "auto",
     "priority": "medium",
     "notes": "Rating: 3.8 (5 reviews)"
@@ -525,6 +567,7 @@
     "area": "Unknown",
     "lat": 24.785637499999996,
     "lng": 90.44407812500002,
+    "plusCode": "QCPV+7J4",
     "type": "semi-auto",
     "priority": "medium",
     "notes": "Rating: 3.3 (3 reviews)"
@@ -538,6 +581,7 @@
     "area": "Unknown",
     "lat": 24.850037499999996,
     "lng": 90.64704687500006,
+    "plusCode": "VJ2W+2R7",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 4.6 (13 reviews)"
@@ -550,6 +594,7 @@
     "area": "Unknown",
     "lat": 24.6731625,
     "lng": 90.407671875,
+    "plusCode": "MCF5+737",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 4.5 (4 reviews)"
@@ -563,6 +608,7 @@
     "area": "Unknown",
     "lat": 24.6748875,
     "lng": 90.40492187499996,
+    "plusCode": "MCF3+XX3",
     "type": "auto",
     "priority": "medium",
     "notes": "Rating: 3.4 (7 reviews)"
@@ -575,6 +621,7 @@
     "area": "Churkhai",
     "lat": 24.672687499999995,
     "lng": 90.40443749999997,
+    "plusCode": "MCF3+3Q",
     "type": "auto",
     "priority": "medium"
   },
@@ -587,6 +634,7 @@
     "area": "Unknown",
     "lat": 24.673312499999994,
     "lng": 90.40423437499996,
+    "plusCode": "MCF3+8MH",
     "type": "auto",
     "priority": "high",
     "notes": "Rating: 5.0 (4 reviews)"
@@ -599,6 +647,7 @@
     "area": "Unknown",
     "lat": 24.673362499999996,
     "lng": 90.40379687500001,
+    "plusCode": "MCF3+8GV",
     "type": "semi-auto",
     "priority": "medium"
   },
@@ -611,6 +660,7 @@
     "area": "Hironpur",
     "lat": 24.851812499999994,
     "lng": 90.65493749999996,
+    "plusCode": "VM23+PX",
     "type": "semi-auto",
     "priority": "high",
     "notes": "Rating: 5.0 (1 reviews)"

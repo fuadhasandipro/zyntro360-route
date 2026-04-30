@@ -2,16 +2,17 @@
 
 import dynamic from 'next/dynamic';
 import { useState, useCallback, useEffect } from 'react';
-import { RiceMill, DEFAULT_STARTING_LOCATION, INITIAL_MILLS } from './data/mills';
+import { RiceMill, DEFAULT_STARTING_LOCATION } from './data/mills';
 import { optimizeRoute, autoSelectMills, OptimizedRoute, LocationPoint } from './utils/routeOptimizer';
 import SidePanel from './components/SidePanel';
 import RouteDrawer from './components/RouteDrawer';
 import { OpenLocationCode } from 'open-location-code';
+import { millService } from './lib/millService';
 
 const MapView = dynamic(() => import('./components/MapView'), { ssr: false });
 
 export default function RoutePlannerPage() {
-  const [mills, setMills] = useState<RiceMill[]>(INITIAL_MILLS);
+  const [mills, setMills] = useState<RiceMill[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [visitedIds, setVisitedIds] = useState<Set<string>>(new Set());
   const [optimizedRoute, setOptimizedRoute] = useState<OptimizedRoute | null>(null);
@@ -19,28 +20,31 @@ export default function RoutePlannerPage() {
   const [filterPriority, setFilterPriority] = useState<'all' | 'high' | 'medium' | 'low'>('all');
   const [isMobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [hasOptimized, setHasOptimized] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   
   const [startingLocation, setStartingLocation] = useState<LocationPoint>(DEFAULT_STARTING_LOCATION);
   const [isAddMillModalOpen, setIsAddMillModalOpen] = useState(false);
 
-  // Load from localStorage on mount
-  useEffect(() => {
+  // Fetch mills from Firebase
+  const fetchMills = useCallback(async () => {
+    setIsLoading(true);
     try {
-      const saved = localStorage.getItem('ck_mills');
-      if (saved && saved !== '[]') {
-        setMills(JSON.parse(saved));
-      } else {
-        setMills(INITIAL_MILLS);
-        localStorage.setItem('ck_mills', JSON.stringify(INITIAL_MILLS));
-      }
-
-      const savedVisited = localStorage.getItem('ck_visited_mills');
-      if (savedVisited) {
-        setVisitedIds(new Set(JSON.parse(savedVisited)));
-      }
+      const data = await millService.getAllMills();
+      setMills(data);
+      
+      // Sync visitedIds from the fetched mills
+      const visited = new Set(data.filter(m => m.isVisited).map(m => m.id));
+      setVisitedIds(visited);
     } catch (e) {
-      console.error('Failed to load data from storage', e);
+      console.error('Failed to fetch mills', e);
+      alert('ডাটাবেস থেকে তথ্য লোড করতে সমস্যা হয়েছে।');
+    } finally {
+      setIsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    fetchMills();
 
     // Get real location
     if (navigator.geolocation) {
@@ -54,22 +58,12 @@ export default function RoutePlannerPage() {
           });
         },
         (error) => {
-          console.warn("Geolocation failed or denied. Using default Ishwarganj location.", error);
+          console.warn("Geolocation failed or denied. Using default location.", error);
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     }
-  }, []);
-
-  // Save mills to local storage when changed
-  useEffect(() => {
-    localStorage.setItem('ck_mills', JSON.stringify(mills));
-  }, [mills]);
-
-  // Save visited to local storage when changed
-  useEffect(() => {
-    localStorage.setItem('ck_visited_mills', JSON.stringify(Array.from(visitedIds)));
-  }, [visitedIds]);
+  }, [fetchMills]);
 
   const handleToggleMill = useCallback((id: string) => {
     setSelectedIds((prev) => {
@@ -82,14 +76,37 @@ export default function RoutePlannerPage() {
     setOptimizedRoute(null);
   }, []);
 
-  const handleToggleVisited = useCallback((id: string) => {
-    setVisitedIds((prev) => {
+  const handleToggleVisited = useCallback(async (id: string) => {
+    // Find current state
+    const mill = mills.find(m => m.id === id);
+    if (!mill) return;
+
+    const newVisitedState = !mill.isVisited;
+
+    // Optimistic update
+    setMills(prev => prev.map(m => m.id === id ? { ...m, isVisited: newVisitedState } : m));
+    setVisitedIds(prev => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (newVisitedState) next.add(id);
+      else next.delete(id);
       return next;
     });
-  }, []);
+
+    try {
+      await millService.toggleVisited(id, newVisitedState);
+    } catch (e) {
+      console.error('Failed to toggle visited state in Firebase', e);
+      // Revert on error
+      setMills(prev => prev.map(m => m.id === id ? { ...m, isVisited: !newVisitedState } : m));
+      setVisitedIds(prev => {
+        const next = new Set(prev);
+        if (!newVisitedState) next.add(id);
+        else next.delete(id);
+        return next;
+      });
+      alert('ভিজিট স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে।');
+    }
+  }, [mills]);
 
   const handleAutoSelect = useCallback(() => {
     const ids = autoSelectMills(mills, 10);
@@ -127,10 +144,21 @@ export default function RoutePlannerPage() {
   const [newMillLocation, setNewMillLocation] = useState('');
   const [newMillPriority, setNewMillPriority] = useState<'high' | 'medium' | 'low'>('medium');
   const [newMillType, setNewMillType] = useState<'auto' | 'semi-auto' | 'manual'>('auto');
+  const [newMillOwner, setNewMillOwner] = useState('');
+  const [newMillPhone, setNewMillPhone] = useState('');
+  const [newMillAddress, setNewMillAddress] = useState('');
+  const [newMillArea, setNewMillArea] = useState('');
+  const [newMillNotes, setNewMillNotes] = useState('');
 
-  const handleAddMill = () => {
-    let lat: number, lng: number;
+  // Edit Mill State
+  const [editingMill, setEditingMill] = useState<RiceMill | null>(null);
+
+
+  const handleAddMill = async () => {
+    let lat: number = 0;
+    let lng: number = 0;
     let locStr = newMillLocation.trim();
+    let plusCode: string | undefined = undefined;
 
     // Try parsing as Lat, Lng
     if (locStr.includes(',')) {
@@ -142,42 +170,98 @@ export default function RoutePlannerPage() {
         return;
       }
     } else {
+      // Extract the plus code part (the one containing '+')
+      const words = locStr.split(/\s+/);
+      const codePart = words.find(w => w.includes('+')) || words[0];
+      
+      // Also extract area if there's text after the plus code (like "PJ65+C2 Ishwarganj")
+      const extractedArea = locStr.includes(' ') ? locStr.split(/\s+/).slice(1).join(' ') : '';
+      if (extractedArea && !newMillArea) {
+        setNewMillArea(extractedArea);
+      }
+
+      const olc = new (OpenLocationCode as any)();
+      
       // Try decoding as Plus Code
       try {
-        const decoded = OpenLocationCode.decode(locStr);
+        const decoded = olc.decode(codePart);
         lat = decoded.latitudeCenter;
         lng = decoded.longitudeCenter;
+        plusCode = codePart;
       } catch (e) {
         // Might be a short code without a full prefix, requires reference
         try {
-          const recovered = OpenLocationCode.recoverNearest(locStr, startingLocation.lat, startingLocation.lng);
-          const decoded = OpenLocationCode.decode(recovered);
+          const recovered = olc.recoverNearest(codePart, startingLocation.lat, startingLocation.lng);
+          const decoded = olc.decode(recovered);
           lat = decoded.latitudeCenter;
           lng = decoded.longitudeCenter;
-        } catch (err) {
-           alert('লোকেশন কোড (Plus Code) সঠিক নয় বা চেনা যাচ্ছে না।');
+          plusCode = recovered; // Use recovered full code for DB
+        } catch (err: any) {
+           alert(`লোকেশন কোড (Plus Code) সঠিক নয় বা চেনা যাচ্ছে না। এরর: ${err.message}`);
            return;
         }
       }
     }
 
-    const newMill: RiceMill = {
-      id: 'RM_' + Date.now().toString(),
+    const newMillData: Omit<RiceMill, "id"> = {
       name: newMillName || 'নতুন মিল',
-      owner: '',
-      address: 'ম্যানুয়াল এন্ট্রি',
-      area: 'অজানা',
+      owner: newMillOwner || '',
+      phone: newMillPhone || '',
+      address: newMillAddress || 'ম্যানুয়াল এন্ট্রি',
+      area: (locStr.includes(' ') ? locStr.split(/\s+/).slice(1).join(' ') : '') || newMillArea || 'অজানা',
       lat,
       lng,
+      plusCode,
       type: newMillType,
       priority: newMillPriority,
+      notes: newMillNotes || '',
+      isVisited: false
     };
 
-    setMills((prev) => [...prev, newMill]);
-    setIsAddMillModalOpen(false);
-    setNewMillName('');
-    setNewMillLocation('');
+    try {
+      await millService.addMill(newMillData);
+      await fetchMills(); // Refresh list
+      setIsAddMillModalOpen(false);
+      setNewMillName('');
+      setNewMillLocation('');
+      setNewMillOwner('');
+      setNewMillPhone('');
+      setNewMillAddress('');
+      setNewMillArea('');
+      setNewMillNotes('');
+    } catch (e: any) {
+      alert(e.message || 'মিল যোগ করতে সমস্যা হয়েছে।');
+    }
   };
+
+  const handleUpdateMill = async () => {
+    if (!editingMill) return;
+
+    try {
+      await millService.updateMill(editingMill.id, editingMill);
+      await fetchMills();
+      setEditingMill(null);
+    } catch (e) {
+      console.error('Failed to update mill', e);
+      alert('মিল আপডেট করতে সমস্যা হয়েছে।');
+    }
+  };
+
+  const handleDeleteMill = async (id: string) => {
+    try {
+      await millService.deleteMill(id);
+      setMills(prev => prev.filter(m => m.id !== id));
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+    } catch (e) {
+      console.error('Failed to delete mill', e);
+      alert('ডিলিট করতে সমস্যা হয়েছে।');
+    }
+  };
+
 
   return (
     <div
@@ -215,6 +299,8 @@ export default function RoutePlannerPage() {
           onFilterChange={setFilterPriority}
           startingLocation={startingLocation}
           onAddMillClick={() => setIsAddMillModalOpen(true)}
+          onDeleteMill={handleDeleteMill}
+          onEditMill={setEditingMill}
         />
       </div>
 
@@ -226,6 +312,8 @@ export default function RoutePlannerPage() {
           visitedIds={visitedIds}
           optimizedRoute={optimizedRoute}
           onToggleMill={handleToggleMill}
+          onDeleteMill={handleDeleteMill}
+          onEditMill={setEditingMill}
           startingLocation={startingLocation}
         />
 
@@ -486,6 +574,8 @@ export default function RoutePlannerPage() {
                  setIsAddMillModalOpen(true);
               }}
               onClose={() => setMobileSidebarOpen(false)}
+              onDeleteMill={handleDeleteMill}
+              onEditMill={setEditingMill}
             />
           </div>
         </>
@@ -493,61 +583,138 @@ export default function RoutePlannerPage() {
 
       {/* Add Mill Modal */}
       {isAddMillModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div onClick={() => setIsAddMillModalOpen(false)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(2px)' }} />
-          <div style={{ position: 'relative', width: '90%', maxWidth: 400, background: 'var(--bg-card)', border: '1px solid var(--border-accent)', borderRadius: 16, padding: 24, boxShadow: 'var(--shadow-card)' }}>
-             <h3 style={{ fontFamily: 'Poppins, sans-serif', color: 'var(--accent-primary)', fontSize: 18, marginBottom: 16 }}>নতুন মিল যোগ করুন</h3>
+          <div style={{ position: 'relative', width: '100%', maxWidth: 500, background: 'var(--bg-card)', border: '1px solid var(--border-accent)', borderRadius: 16, padding: 24, boxShadow: 'var(--shadow-card)', maxHeight: '90vh', overflowY: 'auto' }}>
+             <h3 style={{ fontFamily: 'Poppins, sans-serif', color: 'var(--accent-primary)', fontSize: 18, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+               <span>🏭</span> নতুন মিল যোগ করুন
+             </h3>
              
-             <label style={{ display: 'block', marginBottom: 12 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>মিলের নাম</span>
-                <input 
-                   type="text" 
-                   value={newMillName}
-                   onChange={e => setNewMillName(e.target.value)}
-                   style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white', fontFamily: 'Poppins, sans-serif' }}
-                   placeholder="যেমন: রহিম অটো রাইস মিল"
-                />
-             </label>
+             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+               <label style={{ gridColumn: 'span 2' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>মিলের নাম *</span>
+                  <input type="text" value={newMillName} onChange={e => setNewMillName(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} placeholder="রহিম অটো রাইস মিল" />
+               </label>
 
-             <label style={{ display: 'block', marginBottom: 16 }}>
-                <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>লোকেশন (Plus Code বা Lat,Lng)</span>
-                <input 
-                   type="text" 
-                   value={newMillLocation}
-                   onChange={e => setNewMillLocation(e.target.value)}
-                   style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white', fontFamily: 'Poppins, sans-serif' }}
-                   placeholder="যেমন: PJ24+W54 বা 24.68, 90.59"
-                />
-             </label>
+               <label style={{ gridColumn: 'span 2' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>লোকেশন (Plus Code বা Lat,Lng) *</span>
+                  <input type="text" value={newMillLocation} onChange={e => setNewMillLocation(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} placeholder="PJ24+W54 বা 24.68, 90.59" />
+               </label>
 
-             <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
-                <label style={{ flex: 1 }}>
-                   <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>অগ্রাধিকার</span>
-                   <select 
-                      value={newMillPriority}
-                      onChange={e => setNewMillPriority(e.target.value as any)}
-                      style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
-                      <option value="high">উচ্চ</option>
-                      <option value="medium">মধ্যম</option>
-                      <option value="low">কম</option>
-                   </select>
-                </label>
-                <label style={{ flex: 1 }}>
-                   <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ধরন</span>
-                   <select 
-                      value={newMillType}
-                      onChange={e => setNewMillType(e.target.value as any)}
-                      style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
-                      <option value="auto">অটো মিল</option>
-                      <option value="semi-auto">সেমি-অটো</option>
-                      <option value="manual">ম্যানুয়াল</option>
-                   </select>
-                </label>
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>মালিকের নাম</span>
+                  <input type="text" value={newMillOwner} onChange={e => setNewMillOwner(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ফোন নম্বর</span>
+                  <input type="text" value={newMillPhone} onChange={e => setNewMillPhone(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ঠিকানা</span>
+                  <input type="text" value={newMillAddress} onChange={e => setNewMillAddress(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>এলাকা</span>
+                  <input type="text" value={newMillArea} onChange={e => setNewMillArea(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>অগ্রাধিকার</span>
+                  <select value={newMillPriority} onChange={e => setNewMillPriority(e.target.value as any)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
+                    <option value="high">উচ্চ</option>
+                    <option value="medium">মধ্যম</option>
+                    <option value="low">কম</option>
+                  </select>
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ধরন</span>
+                  <select value={newMillType} onChange={e => setNewMillType(e.target.value as any)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
+                    <option value="auto">অটো মিল</option>
+                    <option value="semi-auto">সেমি-অটো</option>
+                    <option value="manual">ম্যানুয়াল</option>
+                  </select>
+               </label>
+
+               <label style={{ gridColumn: 'span 2' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>নোটস</span>
+                  <textarea value={newMillNotes} onChange={e => setNewMillNotes(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white', minHeight: 60 }} />
+               </label>
              </div>
 
-             <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
-                <button onClick={() => setIsAddMillModalOpen(false)} style={{ padding: '10px 16px', background: 'transparent', color: 'var(--text-dim)', border: 'none', borderRadius: 8, cursor: 'pointer' }}>বাতিল</button>
-                <button onClick={handleAddMill} style={{ padding: '10px 20px', background: 'var(--accent-primary)', color: '#000', fontWeight: 'bold', border: 'none', borderRadius: 8, cursor: 'pointer' }}>যোগ করুন</button>
+             <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 24 }}>
+                <button onClick={() => setIsAddMillModalOpen(false)} style={{ padding: '10px 16px', background: 'transparent', color: 'var(--text-dim)', border: 'none', cursor: 'pointer' }}>বাতিল</button>
+                <button onClick={handleAddMill} style={{ padding: '10px 24px', background: 'var(--accent-primary)', color: '#000', fontWeight: 'bold', border: 'none', borderRadius: 8, cursor: 'pointer', boxShadow: '0 4px 12px rgba(52, 211, 103, 0.2)' }}>যোগ করুন</button>
+             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Mill Modal */}
+      {editingMill && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+          <div onClick={() => setEditingMill(null)} style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(2px)' }} />
+          <div style={{ position: 'relative', width: '100%', maxWidth: 500, background: 'var(--bg-card)', border: '1px solid var(--border-accent)', borderRadius: 16, padding: 24, boxShadow: 'var(--shadow-card)', maxHeight: '90vh', overflowY: 'auto' }}>
+             <h3 style={{ fontFamily: 'Poppins, sans-serif', color: 'var(--accent-primary)', fontSize: 18, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 10 }}>
+               <span>✏️</span> মিল এডিট করুন
+             </h3>
+             
+             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+               <label style={{ gridColumn: 'span 2' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>মিলের নাম</span>
+                  <input type="text" value={editingMill.name} onChange={e => setEditingMill({...editingMill, name: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>মালিকের নাম</span>
+                  <input type="text" value={editingMill.owner} onChange={e => setEditingMill({...editingMill, owner: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ফোন নম্বর</span>
+                  <input type="text" value={editingMill.phone} onChange={e => setEditingMill({...editingMill, phone: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ঠিকানা</span>
+                  <input type="text" value={editingMill.address} onChange={e => setEditingMill({...editingMill, address: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>এলাকা</span>
+                  <input type="text" value={editingMill.area} onChange={e => setEditingMill({...editingMill, area: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }} />
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>অগ্রাধিকার</span>
+                  <select value={editingMill.priority} onChange={e => setEditingMill({...editingMill, priority: e.target.value as any})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
+                    <option value="high">উচ্চ</option>
+                    <option value="medium">মধ্যম</option>
+                    <option value="low">কম</option>
+                  </select>
+               </label>
+
+               <label>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>ধরন</span>
+                  <select value={editingMill.type} onChange={e => setEditingMill({...editingMill, type: e.target.value as any})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white' }}>
+                    <option value="auto">অটো মিল</option>
+                    <option value="semi-auto">সেমি-অটো</option>
+                    <option value="manual">ম্যানুয়াল</option>
+                  </select>
+               </label>
+
+               <label style={{ gridColumn: 'span 2' }}>
+                  <span style={{ fontSize: 12, color: 'var(--text-dim)', marginBottom: 4, display: 'block' }}>নোটস</span>
+                  <textarea value={editingMill.notes} onChange={e => setEditingMill({...editingMill, notes: e.target.value})} style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-color)', background: 'var(--bg-secondary)', color: 'white', minHeight: 60 }} />
+               </label>
+             </div>
+
+             <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 24 }}>
+                <button onClick={() => setEditingMill(null)} style={{ padding: '10px 16px', background: 'transparent', color: 'var(--text-dim)', border: 'none', cursor: 'pointer' }}>বাতিল</button>
+                <button onClick={handleUpdateMill} style={{ padding: '10px 24px', background: 'var(--accent-primary)', color: '#000', fontWeight: 'bold', border: 'none', borderRadius: 8, cursor: 'pointer', boxShadow: '0 4px 12px rgba(52, 211, 103, 0.2)' }}>আপডেট করুন</button>
              </div>
           </div>
         </div>

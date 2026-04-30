@@ -10,6 +10,8 @@ interface MapViewProps {
   visitedIds: Set<string>;
   optimizedRoute: OptimizedRoute | null;
   onToggleMill: (id: string) => void;
+  onDeleteMill: (id: string) => void;
+  onEditMill: (mill: RiceMill) => void;
   startingLocation: LocationPoint;
 }
 
@@ -19,6 +21,8 @@ export default function MapView({
   visitedIds,
   optimizedRoute,
   onToggleMill,
+  onDeleteMill,
+  onEditMill,
   startingLocation,
 }: MapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -209,19 +213,31 @@ export default function MapView({
             </div>
             ${mill.capacity ? `<p style="font-size:11px;color:#6ee7b7;margin-top:6px">⚙️ ক্ষমতা: ${mill.capacity}</p>` : ''}
             ${mill.notes ? `<p style="font-size:11px;color:#86efac;margin-top:4px;font-style:italic">💡 ${mill.notes}</p>` : ''}
-            <button 
-              onclick="window.ckToggleMill('${mill.id}')"
-              style="
-                margin-top:10px;width:100%;padding:7px 0;
-                background:${isSelected ? '#dc262620' : '#16a34a22'};
-                border:1px solid ${isSelected ? '#dc262688' : '#16a34a88'};
-                border-radius:8px;
-                color:${isSelected ? '#f87171' : '#4ade80'};
-                font-family:Poppins,sans-serif;font-weight:600;font-size:12px;
-                cursor:pointer;
-              ">
-              ${isSelected ? '✕ রুট থেকে বাদ দিন' : '✓ রুটে যোগ করুন'}
-            </button>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button 
+                onclick="window.ckToggleMill('${mill.id}')"
+                style="
+                  flex:2;padding:8px 0;
+                  background:${isSelected ? '#dc262620' : '#16a34a22'};
+                  border:1px solid ${isSelected ? '#dc262688' : '#16a34a88'};
+                  border-radius:8px;
+                  color:${isSelected ? '#f87171' : '#4ade80'};
+                  font-family:Poppins,sans-serif;font-weight:600;font-size:12px;
+                  cursor:pointer;
+                ">
+                ${isSelected ? '✕ বাদ দিন' : '✓ যোগ করুন'}
+              </button>
+              <button 
+                onclick="window.ckEditMill('${mill.id}')"
+                style="background:#3b82f622;border:1px solid #3b82f688;border-radius:8px;padding:8px 10px;cursor:pointer;color:#60a5fa;display:flex;align-items:center;justify-content:center">
+                ✏️
+              </button>
+              <button 
+                onclick="window.ckDeleteMill('${mill.id}')"
+                style="background:#ef444422;border:1px solid #ef444488;border-radius:8px;padding:8px 10px;cursor:pointer;color:#f87171;display:flex;align-items:center;justify-content:center">
+                🗑️
+              </button>
+            </div>
           </div>`;
 
         if (markersRef.current.has(mill.id)) {
@@ -302,19 +318,32 @@ export default function MapView({
     });
   }, [mapReady, optimizedRoute]);
 
-  // Expose toggle function to window for popup button
+  // Expose functions to window for popup buttons
   useEffect(() => {
     (window as any).ckToggleMill = (id: string) => {
       onToggleMill(id);
-      // Close any open popups
-      if (mapRef.current) {
-        mapRef.current.closePopup();
+      if (mapRef.current) mapRef.current.closePopup();
+    };
+    
+    (window as any).ckEditMill = (id: string) => {
+      const mill = mills.find(m => m.id === id);
+      if (mill) onEditMill(mill);
+      if (mapRef.current) mapRef.current.closePopup();
+    };
+
+    (window as any).ckDeleteMill = (id: string) => {
+      if (confirm('আপনি কি নিশ্চিতভাবে এই মিলটি ডিলিট করতে চান?')) {
+        onDeleteMill(id);
+        if (mapRef.current) mapRef.current.closePopup();
       }
     };
+
     return () => {
       delete (window as any).ckToggleMill;
+      delete (window as any).ckEditMill;
+      delete (window as any).ckDeleteMill;
     };
-  }, [onToggleMill]);
+  }, [onToggleMill, onEditMill, onDeleteMill, mills]);
 
   return (
     <div className="relative w-full h-full">

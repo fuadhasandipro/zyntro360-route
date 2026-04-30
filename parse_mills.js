@@ -120,6 +120,7 @@ for (let i = 1; i < lines.length; i++) {
         area: plusCodeRaw.includes(' ') ? plusCodeRaw.split(' ').slice(1).join(' ') : 'Unknown',
         lat,
         lng,
+        plusCode,
         type: name.toLowerCase().includes('auto') ? 'auto' : 'semi-auto',
         priority: rating && parseFloat(rating) >= 4.5 ? 'high' : 'medium',
         notes: rating !== 'N/A' ? 'Rating: ' + rating + ' (' + reviews + ' reviews)' : undefined
