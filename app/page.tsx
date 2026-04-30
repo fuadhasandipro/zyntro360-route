@@ -23,6 +23,10 @@ export default function RoutePlannerPage() {
   const [isLoading, setIsLoading] = useState(true);
   
   const [startingLocation, setStartingLocation] = useState<LocationPoint>(DEFAULT_STARTING_LOCATION);
+  const [mapCenter, setMapCenter] = useState<{lat: number, lng: number}>({ 
+    lat: DEFAULT_STARTING_LOCATION.lat, 
+    lng: DEFAULT_STARTING_LOCATION.lng 
+  });
   const [isAddMillModalOpen, setIsAddMillModalOpen] = useState(false);
 
   // Fetch mills from Firebase
@@ -191,7 +195,7 @@ export default function RoutePlannerPage() {
       } catch (e) {
         // Might be a short code without a full prefix, requires reference
         try {
-          const recovered = olc.recoverNearest(codePart, startingLocation.lat, startingLocation.lng);
+          const recovered = olc.recoverNearest(codePart, mapCenter.lat, mapCenter.lng);
           const decoded = olc.decode(recovered);
           lat = decoded.latitudeCenter;
           lng = decoded.longitudeCenter;
@@ -314,6 +318,7 @@ export default function RoutePlannerPage() {
           onToggleMill={handleToggleMill}
           onDeleteMill={handleDeleteMill}
           onEditMill={setEditingMill}
+          onMapMove={(lat, lng) => setMapCenter({ lat, lng })}
           startingLocation={startingLocation}
         />
 

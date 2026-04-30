@@ -12,6 +12,7 @@ interface MapViewProps {
   onToggleMill: (id: string) => void;
   onDeleteMill: (id: string) => void;
   onEditMill: (mill: RiceMill) => void;
+  onMapMove?: (lat: number, lng: number) => void;
   startingLocation: LocationPoint;
 }
 
@@ -23,6 +24,7 @@ export default function MapView({
   onToggleMill,
   onDeleteMill,
   onEditMill,
+  onMapMove,
   startingLocation,
 }: MapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,14 @@ export default function MapView({
 
       mapRef.current = map;
       setMapReady(true);
+
+      // Listen for map move to update reference location
+      map.on('moveend', () => {
+        if (onMapMove) {
+          const center = map.getCenter();
+          onMapMove(center.lat, center.lng);
+        }
+      });
     });
 
     return () => {
