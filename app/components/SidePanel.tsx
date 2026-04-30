@@ -17,6 +17,7 @@ interface SidePanelProps {
   onFilterChange: (f: 'all' | 'high' | 'medium' | 'low') => void;
   startingLocation: LocationPoint;
   onAddMillClick: () => void;
+  onClose?: () => void;
 }
 
 const priorityColor: Record<string, string> = {
@@ -57,6 +58,7 @@ export default function SidePanel({
   onFilterChange,
   startingLocation,
   onAddMillClick,
+  onClose,
 }: SidePanelProps) {
   const filteredMills =
     filterPriority === 'all' ? mills : mills.filter((m) => m.priority === filterPriority);
@@ -81,8 +83,33 @@ export default function SidePanel({
           borderBottom: '1px solid var(--border-color)',
           background: 'var(--bg-card)',
           flexShrink: 0,
+          position: 'relative',
         }}
       >
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="hidden-desktop"
+            style={{
+              position: 'absolute',
+              top: 15,
+              right: 15,
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-dim)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              zIndex: 10,
+            }}
+          >
+            ✕
+          </button>
+        )}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
           <span style={{ fontSize: 26 }}>🌾</span>
           <div>

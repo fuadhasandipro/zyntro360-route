@@ -234,54 +234,84 @@ export default function RoutePlannerPage() {
           style={{
             position: 'absolute',
             top: 14,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'var(--bg-glass)',
-            backdropFilter: 'blur(12px)',
-            border: '1px solid var(--border-accent)',
-            borderRadius: 14,
-            padding: '8px 18px',
+            left: '14px',
+            right: '14px',
             display: 'flex',
             alignItems: 'center',
-            gap: 12,
+            justifyContent: 'space-between',
             zIndex: 800,
-            boxShadow: 'var(--shadow-card)',
             pointerEvents: 'none',
           }}
         >
-          <span style={{ fontSize: 16 }}>🌾</span>
-          <span
+          {/* Mobile Menu Toggle */}
+          <button
+            onClick={() => setMobileSidebarOpen(true)}
+            className="hidden-desktop"
             style={{
-              fontFamily: 'Poppins, sans-serif',
-              fontWeight: 700,
-              fontSize: 13,
+              width: 44,
+              height: 44,
+              background: 'var(--bg-glass)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid var(--border-accent)',
+              borderRadius: 12,
               color: 'var(--accent-primary)',
-              letterSpacing: '-0.2px',
+              fontSize: 20,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              pointerEvents: 'auto',
+              boxShadow: 'var(--shadow-card)',
             }}
           >
-            ChaalKhata Route Planner
-          </span>
-          <span
+            ☰
+          </button>
+
+          <div
             style={{
-              width: 1,
-              height: 16,
-              background: 'var(--border-color)',
-              display: 'inline-block',
+              background: 'var(--bg-glass)',
+              backdropFilter: 'blur(12px)',
+              border: '1px solid var(--border-accent)',
+              borderRadius: 14,
+              padding: '8px 18px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              boxShadow: 'var(--shadow-card)',
+              pointerEvents: 'auto',
             }}
-          />
-          <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>
-            📍 লাইভ রুট প্ল্যানার
-          </span>
-          {selectedIds.size > 0 && (
-            <>
-              <span
-                style={{
-                  width: 1,
-                  height: 16,
-                  background: 'var(--border-color)',
-                  display: 'inline-block',
-                }}
-              />
+          >
+            <span style={{ fontSize: 16 }}>🌾</span>
+            <span
+              style={{
+                fontFamily: 'Poppins, sans-serif',
+                fontWeight: 700,
+                fontSize: 14,
+                color: 'var(--accent-primary)',
+                letterSpacing: '-0.2px',
+              }}
+            >
+              ChaalKhata
+            </span>
+            <div
+              style={{
+                width: 1,
+                height: 16,
+                background: 'var(--border-color)',
+                margin: '0 2px',
+              }}
+            />
+            <span
+              style={{
+                fontSize: 12,
+                color: 'var(--text-secondary)',
+                fontWeight: 600,
+              }}
+              className="hidden-mobile"
+            >
+              রুট প্ল্যানার
+            </span>
+            {selectedIds.size > 0 && (
               <span
                 style={{
                   background: 'var(--accent-primary)',
@@ -293,15 +323,18 @@ export default function RoutePlannerPage() {
                   fontFamily: 'Poppins, sans-serif',
                 }}
               >
-                {selectedIds.size}টি সিলেক্ট
+                {selectedIds.size}টি
               </span>
-            </>
-          )}
+            )}
+          </div>
+
+          <div className="hidden-desktop" style={{ width: 44 }} />
         </div>
 
         {/* Mobile bottom bar */}
         <div
           id="mobile-bottom-bar"
+          className="visible-mobile"
           style={{
             position: 'absolute',
             bottom: 0,
@@ -310,42 +343,51 @@ export default function RoutePlannerPage() {
             background: 'var(--bg-glass)',
             backdropFilter: 'blur(12px)',
             borderTop: '1px solid var(--border-color)',
-            padding: '12px 16px',
+            padding: '12px 16px 24px',
             display: 'none',
             gap: 8,
             zIndex: 800,
+            boxShadow: '0 -4px 20px rgba(0,0,0,0.3)',
           }}
         >
           <button
             onClick={() => setMobileSidebarOpen(true)}
             style={{
               flex: 1,
-              padding: '10px',
+              padding: '12px',
               background: 'var(--bg-card)',
               border: '1px solid var(--border-accent)',
-              borderRadius: 10,
-              color: 'var(--accent-primary)',
+              borderRadius: 12,
+              color: 'var(--text-primary)',
               fontFamily: 'Poppins, sans-serif',
               fontWeight: 600,
-              fontSize: 13,
+              fontSize: 14,
               cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
             }}
           >
-            📋 মিল তালিকা ({mills.length})
+            🏭 মিল লিস্ট
           </button>
+          
           {selectedIds.size > 0 && (
             <button
-              onClick={handleOptimize}
+              onClick={() => {
+                handleOptimize();
+                setDrawerOpen(true);
+              }}
               style={{
-                flex: 1,
-                padding: '10px',
-                background: 'linear-gradient(135deg,#16a34a,#15803d)',
+                flex: 2,
+                padding: '12px',
+                background: 'linear-gradient(135deg, #22c55e, #15803d)',
                 border: 'none',
-                borderRadius: 10,
+                borderRadius: 12,
                 color: '#fff',
                 fontFamily: 'Poppins, sans-serif',
                 fontWeight: 700,
-                fontSize: 13,
+                fontSize: 14,
                 cursor: 'pointer',
               }}
             >
@@ -407,6 +449,7 @@ export default function RoutePlannerPage() {
               background: 'rgba(0,0,0,0.6)',
               zIndex: 1100,
               animation: 'fadeIn 0.2s ease',
+              backdropFilter: 'blur(4px)',
             }}
           />
           <div
@@ -414,10 +457,12 @@ export default function RoutePlannerPage() {
               position: 'fixed',
               top: 0,
               left: 0,
-              width: 300,
+              width: '85%',
+              maxWidth: 320,
               height: '100%',
               zIndex: 1200,
-              animation: 'fadeInUp 0.3s ease',
+              animation: 'fadeInLeft 0.3s ease',
+              boxShadow: '8px 0 40px rgba(0,0,0,0.5)',
             }}
           >
             <SidePanel
@@ -440,6 +485,7 @@ export default function RoutePlannerPage() {
                  setMobileSidebarOpen(false);
                  setIsAddMillModalOpen(true);
               }}
+              onClose={() => setMobileSidebarOpen(false)}
             />
           </div>
         </>
@@ -534,6 +580,7 @@ export default function RoutePlannerPage() {
           gap: 6,
         }}
         id="map-legend"
+        className="hidden-mobile"
       >
         <p
           style={{
@@ -588,7 +635,6 @@ export default function RoutePlannerPage() {
         @media (max-width: 768px) {
           #desktop-sidebar { display: none !important; }
           #mobile-bottom-bar { display: flex !important; }
-          #map-legend { left: 10px; bottom: 90px; }
           #btn-view-route { bottom: 80px; right: 14px; }
         }
         .hidden-mobile {
